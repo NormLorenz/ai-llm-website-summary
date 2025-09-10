@@ -3,13 +3,18 @@ import os
 import requests
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
-from IPython.display import Markdown, display
 from openai import OpenAI
 
 
 class Website:
     ### Represents a website fetched from a URL. ###
-    def __init__(self, url):
+    def __init__(self, url: str) -> None:
+
+        # Some websites need you to use proper headers when fetching
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
+        }
+
         self.url = url
         response = requests.get(url, headers=headers)
         soup = BeautifulSoup(response.content, 'html.parser')
@@ -31,23 +36,14 @@ openai = OpenAI()
 
 def main():
     ### High level entry point to run the website summarizer. ###
-    ### Sample URL: https://sullivanexcavatinginc.com" ###
     url = input("Enter a URL to summarize: ")
     display_summary(url)
 
 
-# Some websites need you to use proper headers when fetching them:
-headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
-}
-
-
-# Define our system prompt."
+# Define our system prompt - MOVE TO MESSAGE_FOR function
 system_prompt = "You are an assistant that analyzes the contents of a website \
 and provides a short summary, ignoring text that might be navigation related. \
 Respond in markdown."
-
-print("System prompt defined")
 
 
 def user_prompt_for(website: Any) -> str:
@@ -79,11 +75,10 @@ def summarize(url: str) -> str:
 
 
 def display_summary(url: str) -> None:
-    ###  Displays the summary of the website at the given URL. ###
+    ###  Writes to a markdown file the summary of the website at the given URL. ###
     summary = summarize(url)
-    # display(Markdown(summary))
-    # display(summary)
-    print(summary)
+    with open('SUMMARY.md', 'w', encoding='utf-8') as f:
+        f.write(summary)
 
 
 if __name__ == "__main__":
