@@ -42,7 +42,7 @@ headers = {
 }
 
 
-# Define our system prompt - you can experiment with this later, changing the last sentence to 'Respond in markdown in Spanish."
+# Define our system prompt."
 system_prompt = "You are an assistant that analyzes the contents of a website \
 and provides a short summary, ignoring text that might be navigation related. \
 Respond in markdown."
