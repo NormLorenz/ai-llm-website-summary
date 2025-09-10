@@ -1,3 +1,4 @@
+from typing import Any, List, Dict
 import os
 import requests
 from dotenv import load_dotenv
@@ -6,37 +7,9 @@ from IPython.display import Markdown, display
 from openai import OpenAI
 
 
-# Load environment variables in a file called .env
-load_dotenv(override=True)
-api_key = os.getenv('OPENAI_API_KEY')
-
-# Check the key
-if not api_key:
-    print("No API key was found!")
-elif not api_key.startswith("sk-proj-"):
-    print("An API key was found, but it doesn't start sk-proj-")
-elif api_key.strip() != api_key:
-    print("An API key was found, but it looks like it might have space or tab characters at the start or end")
-else:
-    print("API key found and looks good so far!")
-
-# Initialize the OpenAI client
-openai = OpenAI()
-
-# Some websites need you to use proper headers when fetching them:
-headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
-}
-
-# A class to represent a Webpage
-
-
 class Website:
-
+    ### Represents a website fetched from a URL. ###
     def __init__(self, url):
-        """
-        Create this Website object from the given url using the BeautifulSoup library
-        """
         self.url = url
         response = requests.get(url, headers=headers)
         soup = BeautifulSoup(response.content, 'html.parser')
@@ -46,15 +19,39 @@ class Website:
         self.text = soup.body.get_text(separator="\n", strip=True)
 
 
+# Load environment variables in a file called .env
+load_dotenv(override=True)
+
+# Get the OpenAI API key from the environment variable
+api_key = os.getenv('OPENAI_API_KEY')
+
+# Initialize the OpenAI client
+openai = OpenAI()
+
+
+def main():
+    ### High level entry point to run the website summarizer. ###
+    ### Sample URL: https://sullivanexcavatinginc.com" ###
+    url = input("Enter a URL to summarize: ")
+    display_summary(url)
+
+
+# Some websites need you to use proper headers when fetching them:
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
+}
+
+
 # Define our system prompt - you can experiment with this later, changing the last sentence to 'Respond in markdown in Spanish."
 system_prompt = "You are an assistant that analyzes the contents of a website \
 and provides a short summary, ignoring text that might be navigation related. \
 Respond in markdown."
 
-# A function that writes a User Prompt that asks for summaries of websites:
+print("System prompt defined")
 
 
-def user_prompt_for(website):
+def user_prompt_for(website: Any) -> str:
+    ### Constructs the user prompt for the OpenAI chat completion API. ###
     user_prompt = f"You are looking at a website titled {website.title}"
     user_prompt += "\nThe contents of this website is as follows; \
 please provide a short summary of this website in markdown. \
@@ -62,17 +59,17 @@ If it includes news or announcements, then summarize these too.\n\n"
     user_prompt += website.text
     return user_prompt
 
-# See how this function creates exactly the format above
 
-
-def messages_for(website):
+def messages_for(website: Any) -> List[Dict[str, str]]:
+    ###  Constructs the message payload for the OpenAI chat completion API. ###
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt_for(website)}
     ]
 
-# And now: call the OpenAI API
-def summarize(url):
+
+def summarize(url: str) -> str:
+    ### Summarizes the website at the given URL using the OpenAI API. ###
     website = Website(url)
     response = openai.chat.completions.create(
         model="gpt-4o-mini",
@@ -80,18 +77,14 @@ def summarize(url):
     )
     return response.choices[0].message.content
 
-# A function to display this nicely in the Jupyter output, using markdown
-def display_summary(url):
+
+def display_summary(url: str) -> None:
+    ###  Displays the summary of the website at the given URL. ###
     summary = summarize(url)
-    display(Markdown(summary))
+    # display(Markdown(summary))
+    # display(summary)
+    print(summary)
 
 
-# Example usage:
-display_summary("https://sullivanexcavatinginc.com")
-
-# def main():
-#     url = input("Enter a URL to summarize: ")
-#     display_summary(url)
-
-# if __name__ == "__main__":
-#     main()
+if __name__ == "__main__":
+    main()
