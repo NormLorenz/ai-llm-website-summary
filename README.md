@@ -26,10 +26,9 @@ This project is a Python application that summarizes the contents of any website
    ```ps
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
-3. **Install dependencies**
-   using `pyproject.toml`:
+3. **Install dependencies using pyproject.toml and uv.lock**
    ```ps
-   uv pip install -r pyproject.toml
+   uv sync
    ```
 4. **Set up your OpenAI API key**
    - Create a `.env` file in the project root.
