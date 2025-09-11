@@ -9,6 +9,9 @@ from openai import OpenAI
 class Website:
     ### Represents a website fetched from a URL. ###
     def __init__(self, url: str) -> None:
+        self.url: str
+        self.title: str
+        self.text: str
 
         # Some websites need you to use proper headers when fetching
         headers = {
@@ -34,19 +37,19 @@ api_key = os.getenv('OPENAI_API_KEY')
 openai = OpenAI()
 
 
-def main():
+def main() -> None:
     ### High level entry point to run the website summarizer. ###
     url = input("Enter a URL to summarize: ")
     display_summary(url)
 
 
-# Define our system prompt - MOVE TO MESSAGE_FOR function
+# Define our system prompt
 system_prompt = "You are an assistant that analyzes the contents of a website \
 and provides a short summary, ignoring text that might be navigation related. \
 Respond in markdown."
 
 
-def user_prompt_for(website: Any) -> str:
+def user_prompt_for(website: Website) -> str:
     ### Constructs the user prompt for the OpenAI chat completion API. ###
     user_prompt = f"You are looking at a website titled {website.title}"
     user_prompt += "\nThe contents of this website is as follows; \
@@ -56,7 +59,7 @@ If it includes news or announcements, then summarize these too.\n\n"
     return user_prompt
 
 
-def messages_for(website: Any) -> List[Dict[str, str]]:
+def messages_for(website: Website) -> List[Dict[str, str]]:
     ###  Constructs the message payload for the OpenAI chat completion API. ###
     return [
         {"role": "system", "content": system_prompt},
